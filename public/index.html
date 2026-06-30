@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Alarm System — Login</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="login-page">
+    <div class="login-card">
+      <h1>🚨 Employee Alarm</h1>
+      <p class="subtitle">Emergency alert system for your team</p>
+
+      <div id="error" class="error-msg"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary">Sign In</button>
+      </form>
+
+      <div class="login-hint">
+        <p><strong>Demo accounts:</strong></p>
+        <p>Admin: <code>admin</code> / <code>admin123</code></p>
+        <p>Employees: <code>john</code>, <code>sarah</code>, <code>mike</code> / <code>password123</code></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    fetch('/api/me')
+      .then(r => r.ok ? r.json() : null)
+      .then(user => {
+        if (user) {
+          window.location.href = user.role === 'admin' ? '/admin.html' : '/employee.html';
+        }
+      });
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errorEl = document.getElementById('error');
+      errorEl.classList.remove('show');
+
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          errorEl.textContent = data.error || 'Login failed';
+          errorEl.classList.add('show');
+          return;
+        }
+
+        window.location.href = data.redirect;
+      } catch {
+        errorEl.textContent = 'Connection error. Please try again.';
+        errorEl.classList.add('show');
+      }
+    });
+  </script>
+</body>
+</html>

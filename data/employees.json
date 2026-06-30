@@ -1,0 +1,15 @@
+{
+  "employees": [
+    {
+      "id": "emp1782794401856",
+      "username": "Nabil",
+      "password": "$2a$10$T97qkMrm36e4eqNiqRqfvebh7UAr06LyyWs5ehonY3jMzQ5qnpHvW",
+      "name": "Nabil Khan",
+      "department": "CEO"
+    }
+  ],
+  "admin": {
+    "username": "admin",
+    "password": "$2a$10$X8rs.3icOU.RZsb.ty8yl.pP1CjmGm8FhLx8EFF8I8W46NGREIYfy"
+  }
+}
