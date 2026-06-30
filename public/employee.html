@@ -32,21 +32,27 @@
         <ul class="instructions">
           <li>Do not close this browser tab</li>
           <li>Keep your volume turned up</li>
+          <li>Click <strong>Test alarm sound</strong> once when you log in</li>
           <li>When the alarm sounds, click "I'm Awake" to acknowledge</li>
           <li>Report to work immediately after acknowledging</li>
         </ul>
 
-        <button class="btn btn-outline btn-sm" id="testSoundBtn" style="margin-top: 1.5rem">
-          Test alarm sound (click once to enable audio)
+        <p id="audioStatus" class="audio-status">Loading alarm sound…</p>
+
+        <button class="btn btn-outline btn-sm" id="testSoundBtn" style="margin-top: 1rem">
+          Test alarm sound
         </button>
       </div>
     </main>
   </div>
 
+  <audio id="alarmAudio" src="/sounds/alarm.mp3" loop preload="auto" playsinline></audio>
+
   <div class="alarm-overlay" id="alarmOverlay">
     <div class="alarm-icon">🚨</div>
     <h1>Emergency Alert</h1>
     <p id="alarmMessage">Report to work immediately!</p>
+    <p id="alarmSoundHint" class="alarm-sound-hint">Tap anywhere if you don't hear the alarm.</p>
     <button class="btn-acknowledge" id="ackBtn">I'm Awake — Acknowledge</button>
   </div>
 
@@ -55,7 +61,16 @@
   <script>
     let socket;
 
+    function updateAudioStatus(state, message) {
+      const el = document.getElementById('audioStatus');
+      el.textContent = message;
+      el.className = 'audio-status ' + state;
+    }
+
     async function init() {
+      alarmSound.onStatusChange = updateAudioStatus;
+      alarmSound.mount();
+
       const me = await fetch('/api/me').then(r => {
         if (!r.ok) { window.location.href = '/'; return null; }
         return r.json();
@@ -77,6 +92,13 @@
         document.getElementById('statusDot').classList.add('offline');
       });
 
+      document.getElementById('alarmOverlay').addEventListener('click', () => {
+        alarmSound.unlock();
+        if (alarmSound.wanted) {
+          alarmSound.startPlayback();
+        }
+      });
+
       socket.on('alarm:trigger', ({ message }) => {
         document.getElementById('alarmMessage').textContent = message;
         document.getElementById('alarmOverlay').classList.add('active');
@@ -90,15 +112,16 @@
         }
       });
 
-      document.getElementById('ackBtn').addEventListener('click', () => {
+      document.getElementById('ackBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
         alarmSound.stop();
         document.getElementById('alarmOverlay').classList.remove('active');
         socket.emit('employee:ack-alarm');
       });
 
-      document.getElementById('testSoundBtn').addEventListener('click', () => {
-        alarmSound.init();
-        alarmSound.play();
+      document.getElementById('testSoundBtn').addEventListener('click', async () => {
+        await alarmSound.unlock();
+        await alarmSound.play();
         setTimeout(() => alarmSound.stop(), 8000);
       });
 
