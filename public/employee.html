@@ -37,7 +37,7 @@
         </ul>
 
         <button class="btn btn-outline btn-sm" id="testSoundBtn" style="margin-top: 1.5rem">
-          Test alarm sound
+          Test alarm sound (click once to enable audio)
         </button>
       </div>
     </main>
@@ -99,7 +99,7 @@
       document.getElementById('testSoundBtn').addEventListener('click', () => {
         alarmSound.init();
         alarmSound.play();
-        setTimeout(() => alarmSound.stop(), 3000);
+        setTimeout(() => alarmSound.stop(), 8000);
       });
 
       document.getElementById('logoutBtn').addEventListener('click', async () => {
